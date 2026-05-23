@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect, useCallback } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { getBoards, createBoard, deleteBoard } from '../api';
 
 const BOARD_COLORS = [
@@ -17,12 +17,6 @@ const BOARD_GRADIENTS = [
   'linear-gradient(135deg, #172B4D, #0079BF)',
 ];
 
-const SIDEBAR_LINKS = [
-  { icon: '📋', label: 'Boards' },
-  { icon: '👥', label: 'Members' },
-  { icon: '⚙️', label: 'Settings' },
-];
-
 export default function HomePage() {
   const [boards, setBoards] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -32,12 +26,9 @@ export default function HomePage() {
   const [isCreating, setIsCreating] = useState(false);
 
   const navigate = useNavigate();
+  const location = useLocation();
 
-  useEffect(() => {
-    loadBoards();
-  }, []);
-
-  async function loadBoards() {
+  const loadBoards = useCallback(async () => {
     try {
       const res = await getBoards();
       setBoards(res.data);
@@ -46,7 +37,23 @@ export default function HomePage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadBoards();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [loadBoards]);
+
+  useEffect(() => {
+    if (location.state?.openCreateForm) {
+      const timer = setTimeout(() => setShowCreateForm(true), 0);
+      navigate(location.pathname, { replace: true, state: {} });
+      return () => clearTimeout(timer);
+    }
+  }, [location.state, location.pathname, navigate]);
 
   async function handleCreateBoard(e) {
     e.preventDefault();

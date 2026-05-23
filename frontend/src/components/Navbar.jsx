@@ -131,6 +131,7 @@ export default function Navbar() {
         </div>
         {/* Create button */}
         <button
+          onClick={() => navigate('/', { state: { openCreateForm: true } })}
           className="px-3 py-1.5 rounded text-sm font-semibold text-white cursor-pointer transition-colors hover:opacity-90"
           style={{ backgroundColor: '#579DFF' }}
         >
