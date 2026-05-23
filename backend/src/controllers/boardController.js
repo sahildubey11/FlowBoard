@@ -114,12 +114,13 @@ const createBoard = async (req, res) => {
 const updateBoard = async (req, res) => {
   const { id } = req.params;
   const { title, background_color, background_image } = req.body;
+  const hasBackgroundImage = Object.prototype.hasOwnProperty.call(req.body, 'background_image');
   try {
     const result = await pool.query(
       `UPDATE boards SET title = COALESCE($1, title), background_color = COALESCE($2, background_color), 
-       background_image = COALESCE($3, background_image), updated_at = NOW()
+       background_image = CASE WHEN $5 THEN $3 ELSE background_image END, updated_at = NOW()
        WHERE id = $4 RETURNING *`,
-      [title, background_color, background_image, id]
+      [title, background_color, background_image, id, hasBackgroundImage]
     );
     if (result.rows.length === 0) return res.status(404).json({ error: 'Board not found' });
     res.json(result.rows[0]);

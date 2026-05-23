@@ -6,9 +6,9 @@ import Navbar from './components/Navbar';
 function App() {
   return (
     <BrowserRouter>
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', overflow: 'hidden' }}>
+      <div className="flex h-screen flex-col overflow-hidden">
         <Navbar />
-        <div style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+        <div className="flex flex-1 flex-col overflow-hidden">
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/board/:id" element={<BoardPage />} />

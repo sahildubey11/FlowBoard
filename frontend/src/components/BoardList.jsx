@@ -28,9 +28,9 @@ function SortableList({ list, children, onRename, onDelete }) {
   };
 
   return (
-    <div ref={setNodeRef} style={dragStyle} className="flex-shrink-0 w-72">
+    <div ref={setNodeRef} style={dragStyle} className="shrink-0 w-[85vw] sm:w-72 max-w-88">
       <div
-        className="rounded-xl flex flex-col max-h-[calc(100vh-130px)]"
+        className="rounded-xl flex flex-col max-h-[calc(100vh-160px)] sm:max-h-[calc(100vh-130px)]"
         style={{ backgroundColor: '#101204' }}
       >
         {/* Drag handle area — the whole header is draggable */}
@@ -117,7 +117,7 @@ function ListTitle({ list, onRename }) {
 // ─── BoardList ────────────────────────────────────────────────────────────────
 // The main exported component — renders a full list with its cards
 
-export default function BoardList({ list, boardId, boardLabels, allMembers, onCardClick, onRefresh }) {
+export default function BoardList({ list, boardLabels, onCardClick, onRefresh }) {
   const [isAddingCard, setIsAddingCard] = useState(false);
   const [newCardTitle, setNewCardTitle] = useState('');
   const [isSaving, setIsSaving] = useState(false);
@@ -173,7 +173,7 @@ export default function BoardList({ list, boardId, boardLabels, allMembers, onCa
   return (
     <SortableList list={list} onRename={handleRename} onDelete={handleDelete}>
       {/* Card list — also a drop zone */}
-      <div ref={setNodeRef} className="px-2 overflow-y-auto flex-1 space-y-2">
+      <div ref={setNodeRef} className="px-2 py-1 overflow-y-scroll flex-1 space-y-2">
         <SortableContext items={cardIds} strategy={verticalListSortingStrategy}>
           {(list.cards || []).map((card) => (
             <CardItem

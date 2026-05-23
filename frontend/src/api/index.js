@@ -123,6 +123,10 @@ export function getMembers() {
   return api.get('/members');
 }
 
+export function createMember(data) {
+  return api.post('/members', data);
+}
+
 // ─── Labels ───────────────────────────────────────────────────────────────────
 
 export function getLabelsByBoard(boardId) {

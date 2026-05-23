@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { searchCards } from '../api';
 
@@ -7,22 +7,13 @@ export default function Navbar() {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
   const [showResults, setShowResults] = useState(false);
-  const searchTimer = useRef(null);
-  const searchInputRef = useRef(null);
 
-  useEffect(() => () => clearTimeout(searchTimer.current), []);
+  useEffect(() => {
+    const term = query.trim();
 
-  function runSearch(value) {
-    clearTimeout(searchTimer.current);
+    if (term.length < 2) return;
 
-    const term = value.trim();
-    if (term.length < 2) {
-      setResults([]);
-      setShowResults(false);
-      return;
-    }
-
-    searchTimer.current = setTimeout(async () => {
+    const timer = setTimeout(async () => {
       try {
         const res = await searchCards({ q: term });
         setResults(res.data || []);
@@ -33,17 +24,23 @@ export default function Navbar() {
         setShowResults(true);
       }
     }, 200);
-  }
 
-  function handleSearch(e) {
-    const value = e.target.value;
-    setQuery(value);
-    runSearch(value);
-  }
+    return () => clearTimeout(timer);
+  }, [query]);
 
   function handleSubmit(e) {
     e.preventDefault();
-    runSearch(query);
+    setQuery((value) => value.trim());
+  }
+
+  function handleChange(e) {
+    const value = e.target.value;
+    setQuery(value);
+
+    if (value.trim().length < 2) {
+      setResults([]);
+      setShowResults(false);
+    }
   }
 
   function handleBlur() {
@@ -57,7 +54,7 @@ export default function Navbar() {
 
   return (
     <nav
-      className="flex items-center gap-2 px-3 h-12 shrink-0 z-40 relative"
+      className="flex flex-wrap items-center gap-2 px-3 py-2 md:py-0 min-h-12 shrink-0 z-40 relative"
       style={{ backgroundColor: '#1d2125', borderBottom: '1px solid rgba(255,255,255,0.08)' }}
     >
       {/* Logo */}
@@ -72,10 +69,10 @@ export default function Navbar() {
         <span className="text-white font-bold text-lg tracking-tight">FlowBoard</span>
       </Link>
 
-      <div className="flex flex-1 items-center justify-center gap-2 px-4 min-w-0">
+      <div className="order-3 md:order-2 flex w-full md:flex-1 items-center justify-center gap-2 px-0 md:px-4 min-w-0">
 
         {/* Search bar */}
-        <div className="relative w-full max-w-xs min-w-0">
+        <div className="relative w-full max-w-none md:max-w-xs min-w-0">
           <form
             onSubmit={handleSubmit}
             className="flex items-center gap-2 rounded px-3 py-1.5"
@@ -86,11 +83,10 @@ export default function Navbar() {
               <path d="m21 21-4.35-4.35" />
             </svg>
             <input
-              ref={searchInputRef}
               type="text"
               placeholder="Search"
               value={query}
-              onChange={handleSearch}
+              onChange={handleChange}
               onBlur={handleBlur}
               onFocus={handleFocus}
               className="bg-transparent text-sm outline-none w-full"

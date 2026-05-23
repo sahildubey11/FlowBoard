@@ -1,7 +1,18 @@
 @import "tailwindcss";
 
+html {
+  scroll-behavior: smooth;
+}
+
 * {
   box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -49,4 +60,5 @@ body {
   justify-content: center;
   padding-top: 48px;
   overflow-y: auto;
+  scroll-behavior: smooth;
 }
